@@ -1,0 +1,4099 @@
+<!DOCTYPE html>    <html lang="ar">    
+<head>    
+<meta charset="UTF-8">    
+<meta name="viewport" content="width=device-width, initial-scale=1.0">    
+<title>Drama Plus</title>    
+<meta name="theme-color" content="#111111">    
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">    
+<style>    
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;}    
+body{background:#111;font-family:Arial,sans-serif;color:white;overflow-x:hidden;direction:rtl;transition: background 0.3s,color 0.3s;}    
+/* شاشة البداية */    
+.splash{position:fixed;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1000;overflow:hidden;background-color:#000;transition:opacity .5s ease;}    
+.splash-bg{position:absolute;top:0;left:0;width:100%;height:100%;background-size:cover;background-position:center;z-index:-1;filter:brightness(0.3);opacity:0;transition:opacity 1s ease;}    
+.splash img{width:150px;margin-bottom:20px;opacity:0;transition: opacity 1.5s, box-shadow .5s ease;}    
+.splash img.glow{box-shadow:0 0 30px 10px rgba(255,111,97,0.7);border-radius:20px;opacity:1;}    
+.splash h1{font-size:28px;color:#ff6f61;opacity:0;transition:opacity 2s ease;}    
+/* الصفحات */    
+.page{display:none;padding:20px;padding-bottom:80px;opacity:0;transform:translateY(15px);transition:0.3s;}    
+.page.active{display:block;opacity:1;transform:translateY(0);}    
+/* القائمة السفلية */    
+.bottom-nav{position:fixed;bottom:0;width:100%;background:#1a1a1a;display:flex;height:65px;border-top:1px solid #222;}    
+.nav-item{flex:1;text-align:center;color:#aaa;font-size:14px;cursor:pointer;transition:0.3s;display:flex;flex-direction:column;justify-content:center;align-items:center;}    
+.nav-item i{font-size:22px;margin-bottom:5px;}    
+.nav-item.active{color:#F86C5E;}    
+/* صفحة الحساب */    
+.profile-header{text-align:center;margin-bottom:25px;}    
+.avatar{width:80px;height:80px;background:#222;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 15px;font-size:35px;color:white;}    
+.profile-info p{font-size:14px;color:#ccc;line-height:1.6;}    
+.menu-item{display:flex;align-items:center;gap:15px;padding:15px 5px;font-size:16px;cursor:pointer;}    
+.menu-item i{color:white;width:25px;}    
+.menu-item:hover{background:#1c1c1c;}    
+.divider{height:1px;background:#222;}    
+/* زر التفعيل */    
+.switch{position:relative;display:inline-block;width:40px;height:20px;}    
+.switch input{opacity:0;width:0;height:0;}    
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:#ccc;transition:.4s;border-radius:20px;}    
+.slider:before{position:absolute;content:"";height:16px;width:16px;left:2px;bottom:2px;background-color:white;transition:.4s;border-radius:50%;}    
+input:checked + .slider{background-color:#F86C5E;}    
+input:checked + .slider:before{transform:translateX(20px);}    
+.menu-item label.switch{margin-left:0;margin-right:auto;}    
+.settings-title{font-size:24px;color:#F86C5E;margin-bottom:25px;text-align:right;}    
+body.dark-mode{background:#111;color:#fff;}    
+/* نافذة الفيديو واللغة والجودة */    
+.popup, .video-popup{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);display:none;align-items:center;justify-content:center;z-index:999;}    
+.popup-box, .video-box{background:#1a1a1a;padding:20px;border-radius:15px;width:90%;max-width:420px;}    
+.popup-box h3, .video-box h3{text-align:center;margin-bottom:15px;color:#F86C5E;}    
+.option, .video-option{padding:12px 0;border-bottom:1px solid #333;cursor:pointer;display:flex;align-items:center;justify-content:space-between;}    
+.option:hover, .video-option:hover{background:#222;border-radius:8px;}    
+.close-btn, .close-video{margin-top:15px;width:100%;padding:10px;border:none;background:#F86C5E;color:white;border-radius:8px;cursor:pointer;}    
+/* شريط البحث في صفحة الاستكشاف */    
+.search-bar{display:flex;margin-bottom:15px;gap:10px;}    
+.search-bar input{flex:1;padding:10px;border-radius:8px;border:none;background:#222;color:white;}    
+.search-bar button{padding:10px 15px;border:none;border-radius:8px;background:#F86C5E;color:white;cursor:pointer;}    
+.search-results{margin-top:10px;color:#ccc;}    
+</style>    
+</head>    
+<body>    <!-- شاشة البداية -->    <div class="splash" id="splash">    
+    <div class="splash-bg" id="splash-bg"></div>    
+    <img id="logo" src="https://iili.io/FyerFou.png" alt="Logo" />    
+    <h1 id="splashText">Drama Plus</h1>    
+</div>    <!-- الصفحات الرئيسية -->    <div id="home" class="page active">
+<style>
+.slider-container{position:relative;width:100%;overflow:hidden;border-radius:12px;margin-bottom:15px;}
+.slider-wrapper{display:flex;transition:transform 0.5s ease;align-items:flex-start;}
+.slide{min-width:100%;height:auto;max-height:400px;object-fit:cover;border-radius:12px;background:#000;display:block;}
+.slider-dots{display:flex;justify-content:center;gap:6px;margin-top:8px;}
+.dot{width:8px;height:8px;border-radius:50%;background:#444;cursor:pointer;transition:0.3s;}
+.dot.active{background:#F86C5E;}
+.slider-btn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.4);border:none;color:white;font-size:18px;padding:8px 12px;cursor:pointer;border-radius:50%;z-index:10;}
+.slider-btn.prev{left:8px;}
+.slider-btn.next{right:8px;}
+</style>
+<div class="slider-container" id="mainSlider">
+  <button class="slider-btn prev" onclick="changeSlide(-1)">‹</button>
+  <div class="slider-wrapper" id="sliderWrapper">
+    <img class="slide" src="https://iili.io/q7tgUcF.jpg">
+    <img class="slide" src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp">
+    <img class="slide" src="https://i.postimg.cc/VN68Qhj3/sddefault.jpg">
+    <img class="slide" src="https://i.postimg.cc/WprPvgkF/byr.jpg">
+    <img class="slide" src="https://i.postimg.cc/Px5N7Kxx/88097b7f48a97b1d49844c32e3477ae7.jpg">
+    <img class="slide" src="https://i.postimg.cc/Y0J9hHx9/6f3a1110457c4e890668b37b0b10723c.jpg">
+    <img class="slide" src="https://i.postimg.cc/5250NDQL/f9349543cac852758a53681f650e446c.jpg">
+    <img class="slide" src="https://i.postimg.cc/6qG6sPNK/86fb92feac56044e7222b5f2950d2d4d.jpg">
+    <img class="slide" src="https://i.postimg.cc/L4qj669P/3359a1d7622bdc433cfaac346d82320a.jpg">
+    <img class="slide" src="https://i.postimg.cc/857f5tS1/711c818ab4b46ccca3c1e02601472f2d.jpg">
+    <img class="slide" src="https://i.postimg.cc/mZFFWXjw/c091c6765a2a9cc8d3ff372e4f13fb6e.jpg">
+    <img class="slide" src="https://i.postimg.cc/wTXy71St/f1fb8188543d0088480086fbc7ee53db.jpg">
+    <img class="slide" src="https://i.postimg.cc/MGTvPdX6/8dd2de21c4ab75c29f0685459ccb1d8f.jpg">
+    <img class="slide" src="https://i.postimg.cc/XvzXTdC3/2ce45b6bfa099f0ed71c0a97570dcd4e.jpg">
+    <img class="slide" src="https://i.ibb.co/fGyPfvQp/2ce45b6bfa099f0ed71c0a97570dcd4e.jpg">
+  </div>
+  <button class="slider-btn next" onclick="changeSlide(1)">›</button>
+</div>
+<div class="slider-dots" id="sliderDots"></div>
+<script>
+let currentSlide = 0;
+const totalSlides = 15;
+const wrapper = document.getElementById('sliderWrapper');
+const dotsContainer = document.getElementById('sliderDots');
+
+// إنشاء النقاط
+for(let i = 0; i < totalSlides; i++){
+  let dot = document.createElement('div');
+  dot.className = 'dot' + (i===0?' active':'');
+  dot.onclick = ()=>goToSlide(i);
+  dotsContainer.appendChild(dot);
+}
+
+function updateSlider(){
+  wrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active', i===currentSlide));
+}
+
+function changeSlide(dir){
+  currentSlide = (currentSlide + dir + totalSlides) % totalSlides;
+  updateSlider();
+}
+
+function goToSlide(i){
+  currentSlide = i;
+  updateSlider();
+}
+
+// تقليب تلقائي كل 4 ثوان
+setInterval(()=>changeSlide(1), 4000);
+
+// سحب بالإصبع
+let startX = 0;
+wrapper.addEventListener('touchstart', e=>{ startX = e.touches[0].clientX; });
+wrapper.addEventListener('touchend', e=>{
+  let diff = startX - e.changedTouches[0].clientX;
+  if(Math.abs(diff) > 50) changeSlide(diff > 0 ? 1 : -1);
+});
+</script>
+
+<!-- مربعي سجل المشاهدة والتحميل -->
+<style>
+.quick-boxes{display:flex;gap:12px;margin-top:15px;}
+.qbox{flex:1;background:#1e1e1e;border-radius:14px;padding:18px 15px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;}
+.drama-cards{display:flex;gap:10px;margin-top:10px;overflow-x:auto;padding-bottom:4px;}
+.drama-cards::-webkit-scrollbar{display:none;}
+.dcard{position:relative;border-radius:14px;overflow:hidden;cursor:pointer;flex-shrink:0;width:140px;}
+.dcard img{width:100%;height:200px;object-fit:cover;display:block;}
+.dcard-badge{position:absolute;top:8px;left:8px;background:rgba(0,0,0,0.7);color:#fff;font-size:11px;font-weight:bold;padding:3px 7px;border-radius:6px;}
+.dcard-top10{position:absolute;top:8px;right:8px;background:rgba(248,108,94,0.9);color:#fff;font-size:10px;font-weight:bold;padding:3px 7px;border-radius:6px;}
+.dcard-name{padding:8px 4px 4px;font-size:13px;color:#fff;font-weight:bold;}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-top:22px;margin-bottom:6px;}
+.section-title{font-size:16px;font-weight:bold;color:#fff;}
+.section-viewall{font-size:13px;color:#F86C5E;cursor:pointer;}
+</style>
+
+<div class="quick-boxes">
+  <div class="qbox" onclick="showPage('history')">
+    <i class="fas fa-clock" style="font-size:28px;color:#F86C5E;"></i>
+    <span style="font-size:14px;color:#fff;">سجل المشاهدة</span>
+  </div>
+  <div class="qbox" onclick="showPage('downloads')">
+    <i class="fas fa-download" style="font-size:28px;color:#F86C5E;"></i>
+    <span style="font-size:14px;color:#fff;">التحميل</span>
+  </div>
+</div>
+
+<!-- قسم تريندات 2026 -->
+<div class="section-header" style="margin-top:28px;">
+  <span class="section-viewall">عرض الكل</span>
+  <span class="section-title">تريندات 2026</span>
+</div>
+<div class="drama-cards">
+  <div class="dcard" onclick="showPage('moulana')">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg">
+    <div class="dcard-top10">Top 10</div>
+    <div class="dcard-name">مولانا</div>
+  </div>
+  <div class="dcard" onclick="showPage('nwilati')">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg">
+    <div class="dcard-badge">HD</div>
+    <div class="dcard-name">نويلاتي</div>
+  </div>
+  <div class="dcard" onclick="showPage('khrooj')">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg">
+    <div class="dcard-badge">HD</div>
+    <div class="dcard-name">خروج الى البئر</div>
+  </div>
+  <div class="dcard" onclick="showPage('bntnaaman')">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg">
+    <div class="dcard-badge">HD</div>
+    <div class="dcard-name">بنت النعمان</div>
+  </div>
+  <div class="dcard" onclick="showPage('3eilamalik')">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg">
+    <div class="dcard-badge">HD</div>
+    <div class="dcard-name">عيلة الملك</div>
+  </div>
+  <div class="dcard" onclick="showPage('anawhiya')">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg">
+    <div class="dcard-badge">HD</div>
+    <div class="dcard-name">انا وهيي وهيا</div>
+  </div>
+  <div class="dcard" onclick="showPage('sa3ada')">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg">
+    <div class="dcard-badge">HD</div>
+    <div class="dcard-name">سعادة المجنون</div>
+  </div>
+  <div class="dcard" onclick="showPage('b5rwah')">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg">
+    <div class="dcard-badge">HD</div>
+    <div class="dcard-name">بخمس رواح</div>
+  </div>
+</div>
+
+</div>    
+<div id="movies" class="page"><h2>صفحة الأفلام</h2></div>    
+<div id="explore" class="page">    
+    <h2>صفحة الاستكشاف</h2>    
+    <div class="search-bar">    
+        <input type="text" id="exploreSearch" placeholder="ابحث عن مسلسل أو فيلم...">    
+        <button onclick="searchExplore()">بحث</button>    
+    </div>    
+    <div id="searchResults" class="search-results"></div>    
+</div>    <!-- صفحة الحساب -->    <div id="account" class="page">
+<style>
+.acc-avatar{width:90px;height:90px;background:#333;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:38px;color:white;border:2px solid #444;}
+.acc-name{text-align:center;font-size:20px;font-weight:bold;color:#fff;margin-bottom:6px;}
+.acc-sub{text-align:center;font-size:13px;color:#888;margin-bottom:22px;line-height:1.6;padding:0 20px;}
+.acc-login-btn{background:#1e1e1e;border-radius:14px;padding:16px;text-align:center;font-size:16px;font-weight:bold;color:#F86C5E;cursor:pointer;margin-bottom:16px;}
+.acc-group{background:#1e1e1e;border-radius:16px;margin-bottom:16px;overflow:hidden;}
+.acc-row{display:flex;align-items:center;padding:15px 16px;gap:14px;cursor:pointer;position:relative;}
+.acc-row:not(:last-child)::after{content:'';position:absolute;bottom:0;right:56px;left:0;height:1px;background:#2d2d2d;}
+.acc-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff;flex-shrink:0;}
+.acc-label{flex:1;font-size:15px;color:#fff;}
+.acc-arrow{color:#aaa;font-size:12px;}
+.acc-2col{display:flex;gap:0;}
+.acc-2item{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px;cursor:pointer;}
+.acc-2item:first-child{border-left:1px solid #2d2d2d;}
+.acc-2icon{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;}
+.acc-2label{font-size:13px;color:#fff;}
+</style>
+
+  <!-- الهيدر -->
+  <div style="text-align:center;margin-bottom:20px;">
+    <div class="acc-avatar"><i class="fas fa-user"></i></div>
+    <div class="acc-name">Drama Plus</div>
+    <div class="acc-sub">سجّل الدخول لحفظ البيانات واحصل على أفضل تجربة مشاهدة.</div>
+  </div>
+
+  <!-- زر تسجيل الدخول -->
+  <div class="acc-login-btn">التسجيل / تسجيل الدخول</div>
+
+  <!-- مجموعة المفضلة والمشاركة -->
+  <div class="acc-group">
+    <div class="acc-2col">
+      <div class="acc-2item" onclick="showPage('favorites')">
+        <div class="acc-2icon" style="background:#e74c3c;"><i class="fas fa-heart"></i></div>
+        <span class="acc-2label">المفضلة</span>
+      </div>
+      <div class="acc-2item" onclick="shareApp()">
+        <div class="acc-2icon" style="background:#2980b9;"><i class="fas fa-share-alt"></i></div>
+        <span class="acc-2label">مشاركة التطبيق</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- مجموعة الإعدادات -->
+  <div class="acc-group">
+    <div class="acc-row" onclick="showPage('settings')">
+      <div class="acc-icon" style="background:#636366;"><i class="fas fa-cog"></i></div>
+      <span class="acc-label">الإعدادات</span>
+      <i class="fas fa-chevron-left acc-arrow"></i>
+    </div>
+  </div>
+
+</div>
+
+<!-- صفحة الإعدادات -->
+<div id="settings" class="page">
+<style>
+.sg{background:#1e1e1e;border-radius:16px;margin-bottom:16px;overflow:hidden;}
+.sr{display:flex;align-items:center;padding:14px 14px;gap:13px;cursor:pointer;position:relative;}
+.sr:not(:last-child)::after{content:'';position:absolute;bottom:0;right:56px;left:0;height:1px;background:#2d2d2d;}
+.sri{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;color:rgba(255,255,255,0.85);}
+.srl{flex:1;font-size:15px;color:#fff;}
+.srv{font-size:13px;color:#888;margin-left:4px;}
+.src{color:#aaa;font-size:12px;}
+</style>
+
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
+  <i class="fas fa-chevron-right" onclick="showPage('account')" style="font-size:20px;cursor:pointer;color:#fff;"></i>
+  <h2 style="font-size:28px;font-weight:bold;color:#fff;margin:0;">الإعدادات</h2>
+</div>
+
+<!-- المجموعة 1: الإشعارات -->
+<div class="sg">
+  <div class="sr">
+    <div class="sri"><i class="fas fa-bell"></i></div>
+    <span class="srl">السماح بالإشعارات</span>
+    <label class="switch"><input type="checkbox" id="notifToggle" onchange="toggleNotifications(this)"><span class="slider round"></span></label>
+  </div>
+  <div class="sr">
+    <div class="sri"><i class="fas fa-bell-slash"></i></div>
+    <span class="srl">عدم الإزعاج أثناء المشاهدة</span>
+    <label class="switch"><input type="checkbox" id="dndToggle" onchange="toggleDoNotDisturb(this)"><span class="slider round"></span></label>
+  </div>
+  <div class="sr">
+    <div class="sri"><i class="fas fa-bell"></i></div>
+    <span class="srl">تذكير بإكمال الفيديو</span>
+    <label class="switch"><input type="checkbox" id="reminderToggle" onchange="toggleReminder(this)"><span class="slider round"></span></label>
+  </div>
+</div>
+
+<!-- المجموعة 2: المظهر -->
+<div class="sg">
+  <div class="sr">
+    <div class="sri"><i class="fas fa-moon"></i></div>
+    <span class="srl">الوضع الليلي</span>
+    <label class="switch"><input type="checkbox" id="darkToggle" onchange="toggleDarkMode(this)"><span class="slider round"></span></label>
+  </div>
+</div>
+
+<!-- المجموعة 3: إعدادات المشاهدة -->
+<div class="sg">
+  <div class="sr" onclick="openVideoSettings()">
+    <div class="sri"><i class="fas fa-tv"></i></div>
+    <span class="srl">تشغيل الفيديو</span>
+    <i class="fas fa-chevron-left src"></i>
+  </div>
+  <div class="sr" onclick="openDramaSettings()">
+    <div class="sri"><i class="fas fa-globe"></i></div>
+    <span class="srl">تحديد الدراما</span>
+    <span class="srv" id="dramaVal">كل الدراما</span>
+    <i class="fas fa-chevron-left src"></i>
+  </div>
+</div>
+
+<!-- المجموعة 4: اللغة والمساحة -->
+<div class="sg">
+  <div class="sr" onclick="openLanguageSettings()">
+    <div class="sri"><i class="fas fa-language"></i></div>
+    <span class="srl">تغيير اللغة</span>
+    <span class="srv">العربية</span>
+    <i class="fas fa-chevron-left src"></i>
+  </div>
+  <div class="sr" onclick="openClearStorage()">
+    <div class="sri"><i class="fas fa-trash-alt"></i></div>
+    <span class="srl">تحرير المساحة</span>
+    <i class="fas fa-chevron-left src"></i>
+  </div>
+</div>
+
+<!-- المجموعة 5: تواصل وحول -->
+<div class="sg">
+  <div class="sr" onclick="contactUs()">
+    <div class="sri"><i class="fas fa-envelope"></i></div>
+    <span class="srl">تواصل معنا</span>
+    <i class="fas fa-chevron-left src"></i>
+  </div>
+  <div class="sr" onclick="showAbout()">
+    <div class="sri"><i class="fas fa-info-circle"></i></div>
+    <span class="srl">حول</span>
+    <span class="srv">2026.2.6</span>
+    <i class="fas fa-chevron-left src"></i>
+  </div>
+</div>
+
+<div style="text-align:center;margin-top:30px;margin-bottom:10px;">
+  <p style="font-size:17px;font-weight:bold;color:#fff;letter-spacing:1px;">Drama Plus</p>
+  <p style="font-size:13px;color:#666;margin-top:5px;">Version 1.0.0</p>
+</div>
+
+</div>    <!-- نافذة إعدادات الفيديو -->    <div id="videoPopup" class="video-popup">    
+    <div class="video-box">    
+        <h3>اعدادات تشغيل الفيديو</h3>    
+        <div class="video-option"><span><i class="fas fa-sun"></i> تعديل السطوع مع مشاهدة الفيديو</span><label class="switch"><input type="checkbox"><span class="slider round"></span></label></div>    
+        <div class="video-option"><span><i class="fas fa-lock"></i> قفل الشاشة مع مشاهدة الفيديو</span><label class="switch"><input type="checkbox"><span class="slider round"></span></label></div>    
+        <div class="video-option"><span><i class="fas fa-expand"></i> تعديل عرض الفيديو</span><label class="switch"><input type="checkbox"><span class="slider round"></span></label></div>    
+        <button class="close-video" onclick="closeVideoSettings()">اغلاق</button>    
+    </div>    
+</div>    <!-- نافذة تغيير اللغة -->    <div id="languagePopup" class="video-popup">    
+    <div class="video-box">    
+        <h3>تغيير اللغة</h3>    
+        <div class="video-option"><span>اللغة العربية</span></div>    
+        <div class="video-option"><span>اللغة الإنجليزية</span></div>    
+        <div class="video-option"><span>اللغة التركية</span></div>    
+        <div class="video-option"><span>اللغة الألمانية</span></div>    
+        <div class="video-option"><span>اللغة الكندية</span></div>    
+        <div class="video-option"><span>اللغة الإيطالية</span></div>    
+        <div class="video-option"><span>اللغة الفرنسية</span></div>    
+        <div class="video-option"><span>اللغة البلجيكية</span></div>    
+        <div class="video-option"><span>اللغة الروسية</span></div>    
+        <button class="close-video" onclick="closeLanguageSettings()">اغلاق</button>    
+    </div>    
+</div>
+
+<!-- نافذة تأكيد تحرير المساحة -->
+<div id="clearStoragePopup" class="popup">
+    <div class="popup-box" style="text-align:center;">
+        <i class="fas fa-exclamation-triangle" style="font-size:40px;color:white;margin-bottom:15px;"></i>
+        <h3>تحرير المساحة</h3>
+        <p style="color:#aaa;margin:10px 0 5px;font-size:14px;">هل أنت متأكد من تحرير المساحة؟</p>
+        <p style="color:#ff6b6b;font-size:12px;margin-bottom:10px;">⚠️ سيتم مسح كل شيء وسيرجع التطبيق من البداية من جديد</p>
+        <div style="display:flex;gap:10px;margin-top:10px;">
+            <button onclick="closeClearStorage()" style="flex:1;padding:10px;border:none;background:#333;color:white;border-radius:8px;cursor:pointer;font-size:15px;">إلغاء</button>
+            <button onclick="confirmClearStorage()" style="flex:1;padding:10px;border:none;background:#F86C5E;color:white;border-radius:8px;cursor:pointer;font-size:15px;">نعم</button>
+        </div>
+    </div>
+</div>
+
+<!-- نافذة تحديد الدراما -->
+<div id="dramaPopup" class="video-popup">
+    <div class="video-box">
+        <h3>تحديد الدراما</h3>
+        <div class="video-option" onclick="selectDrama('كل الدراما')"><span>🌐 كل الدراما</span></div>
+        <div class="video-option" onclick="selectDrama('تركي')"><span>🇹🇷 تركي</span></div>
+        <div class="video-option" onclick="selectDrama('كوري')"><span>🇰🇷 كوري</span></div>
+        <div class="video-option" onclick="selectDrama('هندي')"><span>🇮🇳 هندي</span></div>
+        <div class="video-option" onclick="selectDrama('أجنبي')"><span>🌍 أجنبي</span></div>
+        <div class="video-option" onclick="selectDrama('مصري')"><span>🇪🇬 مصري</span></div>
+        <div class="video-option" onclick="selectDrama('سوري')"><span>🇸🇾 سوري</span></div>
+        <div class="video-option" onclick="selectDrama('مكسيكي')"><span>🇲🇽 مكسيكي</span></div>
+        <div class="video-option" onclick="selectDrama('تايلندي')"><span>🇹🇭 تايلندي</span></div>
+        <div class="video-option" onclick="selectDrama('ياباني')"><span>🇯🇵 ياباني</span></div>
+        <div class="video-option" onclick="selectDrama('صيني')"><span>🇨🇳 صيني</span></div>
+        <div class="video-option" onclick="selectDrama('تركي قديم')"><span>🏛️ تركي قديم</span></div>
+        <button class="close-video" onclick="closeDramaSettings()">اغلاق</button>
+    </div>
+</div>
+
+    <!-- نافذة جودة المشاهدة -->    <div id="qualityPopup" class="popup">    
+  <div class="popup-box">    
+    <h3>جودة المشاهدة</h3>    
+    <div class="option" onclick="selectQuality('تلقائي')">تلقائي</div>    
+    <div class="option" onclick="selectQuality('تبديل اثناء المشاهدة')">تبديل اثناء المشاهدة</div>    
+    <div class="option" onclick="selectQuality('480p')">480p</div>    
+    <div class="option" onclick="selectQuality('720p (HD)')">720p (HD)</div>    
+    <div class="option" onclick="selectQuality('1080p (Full HD)')">1080p (Full HD)</div>    
+    <div class="option" onclick="selectQuality('2K (QHD)')">2K (QHD)</div>    
+
+    <div class="option" onclick="selectQuality('حسب السيرفر')">حسب السيرفر</div>    
+    <p style="margin-top:10px;color:#aaa;font-size:13px;text-align:center">أفضل خيار: تلقائي</p>    
+    <button class="close-btn" onclick="closeQualitySettings()">اغلاق</button>    
+  </div>    
+</div>
+
+
+<style id="series-styles">
+/* مستطيل السيرفر */
+.server-bar{display:flex;margin-top:15px;border-radius:12px;overflow:hidden;background:#1e1e1e;height:50px;}
+.server-select{flex:3;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border-left:1px solid #333;font-size:13px;color:#fff;}
+.part-select{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;}
+/* قائمة الحلقات */
+.ep-list{margin-top:18px;display:flex;flex-direction:column;gap:10px;}
+.ep-row{display:flex;align-items:center;gap:12px;background:#1a1a1a;border-radius:12px;padding:10px;cursor:pointer;}
+.ep-thumb{width:70px;height:50px;border-radius:8px;object-fit:cover;flex-shrink:0;}
+.ep-info{flex:1;display:flex;flex-direction:column;gap:4px;}
+.ep-title{font-size:13px;color:#fff;font-weight:bold;}
+.ep-num{font-size:12px;color:#aaa;}
+.ep-dl-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.7);font-size:13px;flex-shrink:0;}
+/* bottom sheet للسيرفر */
+.server-sheet-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:998;display:none;}
+.server-sheet{position:fixed;bottom:0;left:0;width:100%;background:#1a1a1a;border-radius:20px 20px 0 0;z-index:999;padding:20px;transform:translateY(100%);transition:transform 0.3s ease;display:block;}
+.server-sheet.open{transform:translateY(0);}
+.server-sheet-title{text-align:center;font-size:16px;font-weight:bold;color:#fff;margin-bottom:18px;}
+.server-option{padding:15px;border-bottom:1px solid #2a2a2a;cursor:pointer;font-size:15px;color:#fff;display:flex;justify-content:space-between;align-items:center;}
+.server-option:last-child{border-bottom:none;}
+.server-option.selected .server-check{color:#F86C5E;}
+.server-check{color:transparent;font-size:16px;}
+</style>
+
+<div id="moulana" class="page">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
+    <i class="fas fa-chevron-right" onclick="showPage('home')" style="font-size:20px;cursor:pointer;color:#fff;"></i>
+    <h2 style="font-size:22px;font-weight:bold;color:#fff;margin:0;flex:1;">مولانا</h2>
+    <div onclick="toggleFav(this)" style="width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:0.3s;">
+      <i class="fas fa-heart" style="font-size:16px;color:rgba(255,255,255,0.3);transition:0.3s;"></i>
+    </div>
+  </div>
+  <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" style="width:100%;border-radius:14px;object-fit:cover;max-height:300px;">
+  <div style="margin-top:15px;">
+    <h3 style="font-size:18px;color:#fff;margin-bottom:8px;">مولانا</h3>
+    <p style="font-size:14px;color:#aaa;line-height:1.7;">مسلسل درامي مميز.</p>
+  </div>
+  <!-- مستطيل السيرفر والجزء -->
+  <div class="server-bar">
+    <div class="server-select" onclick="openServerSheet('moulana')">
+      <i class="fas fa-server" style="font-size:13px;color:#F86C5E;"></i>
+      <span id="server-label-moulana">اختيار سيرفر وجودة</span>
+    </div>
+    <div class="part-select">
+      <i class="fas fa-list" style="font-size:13px;color:#aaa;"></i>
+      <span style="font-size:13px;color:#aaa;">حدد جزء</span>
+    </div>
+  </div>
+  <!-- قائمة الحلقات -->
+  <div class="ep-list">
+  <div class="ep-row" onclick="downloadEp('moulana', 1)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 1</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 1)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 2)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 2</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 2)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 3)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 3</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 3)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 4)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 4</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 4)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 5)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 5</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 5)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 6)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 6</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 6)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 7)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 7</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 7)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 8)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 8</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 8)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 9)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 9</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 9)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 10)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 10</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 10)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 11)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 11</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 11)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 12)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 12</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 12)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 13)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 13</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 13)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 14)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 14</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 14)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 15)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 15</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 15)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 16)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 16</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 16)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 17)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 17</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 17)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 18)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 18</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 18)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 19)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 19</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 19)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 20)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 20</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 20)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 21)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 21</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 21)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 22)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 22</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 22)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 23)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 23</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 23)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 24)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 24</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 24)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 25)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 25</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 25)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 26)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 26</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 26)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 27)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 27</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 27)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 28)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 28</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 28)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 29)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 29</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 29)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('moulana', 30)">
+    <img src="https://image2url.com/r2/default/images/1773609792120-8331d7aa-a8f3-404f-abb9-f6da8c567f04.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">مولانا</span>
+      <span class="ep-num">الحلقة 30</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('moulana', 30)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  </div>
+</div>
+
+<div id="nwilati" class="page">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
+    <i class="fas fa-chevron-right" onclick="showPage('home')" style="font-size:20px;cursor:pointer;color:#fff;"></i>
+    <h2 style="font-size:22px;font-weight:bold;color:#fff;margin:0;flex:1;">نويلاتي</h2>
+    <div onclick="toggleFav(this)" style="width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:0.3s;">
+      <i class="fas fa-heart" style="font-size:16px;color:rgba(255,255,255,0.3);transition:0.3s;"></i>
+    </div>
+  </div>
+  <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" style="width:100%;border-radius:14px;object-fit:cover;max-height:300px;">
+  <div style="margin-top:15px;">
+    <h3 style="font-size:18px;color:#fff;margin-bottom:8px;">نويلاتي</h3>
+    <p style="font-size:14px;color:#aaa;line-height:1.7;">مسلسل درامي مميز.</p>
+  </div>
+  <!-- مستطيل السيرفر والجزء -->
+  <div class="server-bar">
+    <div class="server-select" onclick="openServerSheet('nwilati')">
+      <i class="fas fa-server" style="font-size:13px;color:#F86C5E;"></i>
+      <span id="server-label-nwilati">اختيار سيرفر وجودة</span>
+    </div>
+    <div class="part-select">
+      <i class="fas fa-list" style="font-size:13px;color:#aaa;"></i>
+      <span style="font-size:13px;color:#aaa;">حدد جزء</span>
+    </div>
+  </div>
+  <!-- قائمة الحلقات -->
+  <div class="ep-list">
+  <div class="ep-row" onclick="downloadEp('nwilati', 1)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 1</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 1)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 2)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 2</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 2)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 3)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 3</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 3)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 4)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 4</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 4)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 5)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 5</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 5)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 6)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 6</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 6)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 7)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 7</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 7)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 8)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 8</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 8)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 9)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 9</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 9)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 10)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 10</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 10)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 11)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 11</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 11)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 12)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 12</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 12)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 13)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 13</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 13)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 14)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 14</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 14)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 15)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 15</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 15)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 16)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 16</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 16)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 17)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 17</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 17)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 18)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 18</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 18)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 19)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 19</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 19)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 20)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 20</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 20)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 21)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 21</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 21)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 22)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 22</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 22)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 23)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 23</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 23)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 24)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 24</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 24)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 25)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 25</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 25)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 26)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 26</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 26)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 27)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 27</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 27)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 28)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 28</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 28)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 29)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 29</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 29)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('nwilati', 30)">
+    <img src="https://image2url.com/r2/default/images/1773611304236-5e1f6b84-f375-47e4-b0e0-bfff6d0dd11a.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">نويلاتي</span>
+      <span class="ep-num">الحلقة 30</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('nwilati', 30)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  </div>
+</div>
+
+<div id="sabe3ard" class="page">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
+    <i class="fas fa-chevron-right" onclick="showPage('home')" style="font-size:20px;cursor:pointer;color:#fff;"></i>
+    <h2 style="font-size:22px;font-weight:bold;color:#fff;margin:0;flex:1;">تحت ارض</h2>
+    <div onclick="toggleFav(this)" style="width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:0.3s;">
+      <i class="fas fa-heart" style="font-size:16px;color:rgba(255,255,255,0.3);transition:0.3s;"></i>
+    </div>
+  </div>
+  <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" style="width:100%;border-radius:14px;object-fit:cover;max-height:300px;">
+  <div style="margin-top:15px;">
+    <h3 style="font-size:18px;color:#fff;margin-bottom:8px;">تحت ارض</h3>
+    <p style="font-size:14px;color:#aaa;line-height:1.7;">مسلسل درامي مميز.</p>
+  </div>
+  <!-- مستطيل السيرفر والجزء -->
+  <div class="server-bar">
+    <div class="server-select" onclick="openServerSheet('sabe3ard')">
+      <i class="fas fa-server" style="font-size:13px;color:#F86C5E;"></i>
+      <span id="server-label-sabe3ard">اختيار سيرفر وجودة</span>
+    </div>
+    <div class="part-select">
+      <i class="fas fa-list" style="font-size:13px;color:#aaa;"></i>
+      <span style="font-size:13px;color:#aaa;">حدد جزء</span>
+    </div>
+  </div>
+  <!-- قائمة الحلقات -->
+  <div class="ep-list">
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 1)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 1</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 1)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 2)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 2</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 2)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 3)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 3</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 3)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 4)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 4</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 4)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 5)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 5</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 5)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 6)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 6</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 6)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 7)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 7</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 7)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 8)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 8</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 8)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 9)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 9</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 9)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 10)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 10</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 10)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 11)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 11</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 11)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 12)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 12</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 12)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 13)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 13</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 13)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 14)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 14</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 14)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 15)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 15</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 15)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 16)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 16</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 16)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 17)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 17</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 17)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 18)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 18</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 18)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 19)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 19</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 19)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 20)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 20</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 20)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 21)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 21</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 21)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 22)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 22</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 22)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 23)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 23</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 23)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 24)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 24</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 24)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 25)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 25</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 25)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 26)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 26</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 26)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 27)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 27</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 27)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 28)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 28</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 28)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 29)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 29</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 29)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sabe3ard', 30)">
+    <img src="https://image2url.com/r2/default/images/1773611669548-38ea5855-476b-4eb1-b0fc-4d09a4be2ae8.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت ارض</span>
+      <span class="ep-num">الحلقة 30</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sabe3ard', 30)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  </div>
+</div>
+
+<div id="tahtard" class="page">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
+    <i class="fas fa-chevron-right" onclick="showPage('home')" style="font-size:20px;cursor:pointer;color:#fff;"></i>
+    <h2 style="font-size:22px;font-weight:bold;color:#fff;margin:0;flex:1;">تحت سابع ارض</h2>
+    <div onclick="toggleFav(this)" style="width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:0.3s;">
+      <i class="fas fa-heart" style="font-size:16px;color:rgba(255,255,255,0.3);transition:0.3s;"></i>
+    </div>
+  </div>
+  <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" style="width:100%;border-radius:14px;object-fit:cover;max-height:300px;">
+  <div style="margin-top:15px;">
+    <h3 style="font-size:18px;color:#fff;margin-bottom:8px;">تحت سابع ارض</h3>
+    <p style="font-size:14px;color:#aaa;line-height:1.7;">مسلسل درامي مميز.</p>
+  </div>
+  <!-- مستطيل السيرفر والجزء -->
+  <div class="server-bar">
+    <div class="server-select" onclick="openServerSheet('tahtard')">
+      <i class="fas fa-server" style="font-size:13px;color:#F86C5E;"></i>
+      <span id="server-label-tahtard">اختيار سيرفر وجودة</span>
+    </div>
+    <div class="part-select">
+      <i class="fas fa-list" style="font-size:13px;color:#aaa;"></i>
+      <span style="font-size:13px;color:#aaa;">حدد جزء</span>
+    </div>
+  </div>
+  <!-- قائمة الحلقات -->
+  <div class="ep-list">
+  <div class="ep-row" onclick="downloadEp('tahtard', 1)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 1</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 1)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 2)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 2</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 2)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 3)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 3</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 3)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 4)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 4</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 4)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 5)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 5</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 5)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 6)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 6</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 6)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 7)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 7</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 7)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 8)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 8</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 8)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 9)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 9</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 9)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 10)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 10</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 10)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 11)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 11</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 11)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 12)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 12</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 12)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 13)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 13</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 13)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 14)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 14</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 14)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 15)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 15</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 15)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 16)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 16</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 16)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 17)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 17</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 17)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 18)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 18</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 18)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 19)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 19</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 19)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 20)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 20</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 20)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 21)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 21</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 21)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 22)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 22</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 22)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 23)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 23</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 23)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 24)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 24</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 24)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 25)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 25</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 25)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 26)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 26</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 26)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 27)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 27</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 27)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 28)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 28</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 28)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 29)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 29</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 29)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('tahtard', 30)">
+    <img src="https://i.postimg.cc/fW0MR169/cYkX3NVpIqEGyOk.webp" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">تحت سابع ارض</span>
+      <span class="ep-num">الحلقة 30</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('tahtard', 30)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  </div>
+</div>
+
+<div id="khrooj" class="page">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
+    <i class="fas fa-chevron-right" onclick="showPage('home')" style="font-size:20px;cursor:pointer;color:#fff;"></i>
+    <h2 style="font-size:22px;font-weight:bold;color:#fff;margin:0;flex:1;">خروج الى البئر</h2>
+    <div onclick="toggleFav(this)" style="width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:0.3s;">
+      <i class="fas fa-heart" style="font-size:16px;color:rgba(255,255,255,0.3);transition:0.3s;"></i>
+    </div>
+  </div>
+  <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" style="width:100%;border-radius:14px;object-fit:cover;max-height:300px;">
+  <div style="margin-top:15px;">
+    <h3 style="font-size:18px;color:#fff;margin-bottom:8px;">خروج الى البئر</h3>
+    <p style="font-size:14px;color:#aaa;line-height:1.7;">مسلسل درامي مميز.</p>
+  </div>
+  <!-- مستطيل السيرفر والجزء -->
+  <div class="server-bar">
+    <div class="server-select" onclick="openServerSheet('khrooj')">
+      <i class="fas fa-server" style="font-size:13px;color:#F86C5E;"></i>
+      <span id="server-label-khrooj">اختيار سيرفر وجودة</span>
+    </div>
+    <div class="part-select">
+      <i class="fas fa-list" style="font-size:13px;color:#aaa;"></i>
+      <span style="font-size:13px;color:#aaa;">حدد جزء</span>
+    </div>
+  </div>
+  <!-- قائمة الحلقات -->
+  <div class="ep-list">
+  <div class="ep-row" onclick="downloadEp('khrooj', 1)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 1</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 1)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 2)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 2</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 2)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 3)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 3</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 3)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 4)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 4</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 4)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 5)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 5</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 5)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 6)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 6</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 6)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 7)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 7</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 7)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 8)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 8</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 8)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 9)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 9</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 9)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 10)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 10</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 10)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 11)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 11</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 11)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 12)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 12</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 12)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 13)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 13</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 13)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 14)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 14</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 14)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 15)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 15</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 15)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 16)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 16</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 16)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 17)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 17</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 17)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 18)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 18</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 18)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 19)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 19</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 19)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 20)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 20</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 20)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 21)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 21</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 21)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 22)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 22</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 22)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 23)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 23</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 23)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 24)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 24</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 24)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 25)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 25</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 25)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 26)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 26</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 26)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 27)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 27</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 27)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 28)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 28</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 28)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 29)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 29</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 29)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('khrooj', 30)">
+    <img src="https://image2url.com/r2/default/images/1773611992179-6668ba06-d6e0-42af-b01c-78b5cb2af6ac.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">خروج الى البئر</span>
+      <span class="ep-num">الحلقة 30</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('khrooj', 30)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  </div>
+</div>
+
+<div id="bntnaaman" class="page">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
+    <i class="fas fa-chevron-right" onclick="showPage('home')" style="font-size:20px;cursor:pointer;color:#fff;"></i>
+    <h2 style="font-size:22px;font-weight:bold;color:#fff;margin:0;flex:1;">بنت النعمان</h2>
+    <div onclick="toggleFav(this)" style="width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:0.3s;">
+      <i class="fas fa-heart" style="font-size:16px;color:rgba(255,255,255,0.3);transition:0.3s;"></i>
+    </div>
+  </div>
+  <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" style="width:100%;border-radius:14px;object-fit:cover;max-height:300px;">
+  <div style="margin-top:15px;">
+    <h3 style="font-size:18px;color:#fff;margin-bottom:8px;">بنت النعمان</h3>
+    <p style="font-size:14px;color:#aaa;line-height:1.7;">مسلسل درامي مميز.</p>
+  </div>
+  <!-- مستطيل السيرفر والجزء -->
+  <div class="server-bar">
+    <div class="server-select" onclick="openServerSheet('bntnaaman')">
+      <i class="fas fa-server" style="font-size:13px;color:#F86C5E;"></i>
+      <span id="server-label-bntnaaman">اختيار سيرفر وجودة</span>
+    </div>
+    <div class="part-select">
+      <i class="fas fa-list" style="font-size:13px;color:#aaa;"></i>
+      <span style="font-size:13px;color:#aaa;">حدد جزء</span>
+    </div>
+  </div>
+  <!-- قائمة الحلقات -->
+  <div class="ep-list">
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 1)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 1</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 1)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 2)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 2</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 2)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 3)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 3</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 3)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 4)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 4</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 4)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 5)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 5</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 5)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 6)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 6</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 6)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 7)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 7</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 7)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 8)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 8</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 8)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 9)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 9</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 9)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 10)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 10</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 10)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 11)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 11</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 11)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 12)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 12</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 12)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 13)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 13</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 13)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 14)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 14</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 14)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 15)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 15</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 15)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 16)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 16</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 16)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 17)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 17</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 17)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 18)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 18</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 18)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 19)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 19</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 19)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 20)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 20</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 20)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 21)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 21</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 21)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 22)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 22</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 22)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 23)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 23</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 23)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 24)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 24</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 24)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 25)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 25</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 25)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 26)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 26</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 26)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 27)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 27</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 27)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 28)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 28</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 28)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 29)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 29</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 29)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('bntnaaman', 30)">
+    <img src="https://image2url.com/r2/default/images/1773612119083-f81fcb91-3acd-4fe8-b1b3-090d8c17be45.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بنت النعمان</span>
+      <span class="ep-num">الحلقة 30</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('bntnaaman', 30)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  </div>
+</div>
+
+<div id="3eilamalik" class="page">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
+    <i class="fas fa-chevron-right" onclick="showPage('home')" style="font-size:20px;cursor:pointer;color:#fff;"></i>
+    <h2 style="font-size:22px;font-weight:bold;color:#fff;margin:0;flex:1;">عيلة الملك</h2>
+    <div onclick="toggleFav(this)" style="width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:0.3s;">
+      <i class="fas fa-heart" style="font-size:16px;color:rgba(255,255,255,0.3);transition:0.3s;"></i>
+    </div>
+  </div>
+  <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" style="width:100%;border-radius:14px;object-fit:cover;max-height:300px;">
+  <div style="margin-top:15px;">
+    <h3 style="font-size:18px;color:#fff;margin-bottom:8px;">عيلة الملك</h3>
+    <p style="font-size:14px;color:#aaa;line-height:1.7;">مسلسل درامي مميز.</p>
+  </div>
+  <!-- مستطيل السيرفر والجزء -->
+  <div class="server-bar">
+    <div class="server-select" onclick="openServerSheet('3eilamalik')">
+      <i class="fas fa-server" style="font-size:13px;color:#F86C5E;"></i>
+      <span id="server-label-3eilamalik">اختيار سيرفر وجودة</span>
+    </div>
+    <div class="part-select">
+      <i class="fas fa-list" style="font-size:13px;color:#aaa;"></i>
+      <span style="font-size:13px;color:#aaa;">حدد جزء</span>
+    </div>
+  </div>
+  <!-- قائمة الحلقات -->
+  <div class="ep-list">
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 1)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 1</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 1)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 2)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 2</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 2)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 3)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 3</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 3)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 4)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 4</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 4)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 5)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 5</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 5)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 6)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 6</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 6)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 7)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 7</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 7)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 8)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 8</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 8)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 9)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 9</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 9)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 10)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 10</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 10)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 11)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 11</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 11)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 12)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 12</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 12)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 13)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 13</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 13)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 14)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 14</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 14)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 15)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 15</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 15)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 16)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 16</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 16)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 17)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 17</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 17)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 18)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 18</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 18)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 19)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 19</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 19)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 20)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 20</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 20)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 21)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 21</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 21)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 22)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 22</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 22)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 23)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 23</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 23)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 24)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 24</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 24)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 25)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 25</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 25)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 26)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 26</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 26)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 27)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 27</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 27)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 28)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 28</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 28)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 29)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 29</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 29)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('3eilamalik', 30)">
+    <img src="https://image2url.com/r2/default/images/1773612189604-2c659eb7-61b8-42b1-a99f-011f5aa9ed93.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">عيلة الملك</span>
+      <span class="ep-num">الحلقة 30</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('3eilamalik', 30)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  </div>
+</div>
+
+<div id="anawhiya" class="page">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
+    <i class="fas fa-chevron-right" onclick="showPage('home')" style="font-size:20px;cursor:pointer;color:#fff;"></i>
+    <h2 style="font-size:22px;font-weight:bold;color:#fff;margin:0;flex:1;">انا وهيي وهيا</h2>
+    <div onclick="toggleFav(this)" style="width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:0.3s;">
+      <i class="fas fa-heart" style="font-size:16px;color:rgba(255,255,255,0.3);transition:0.3s;"></i>
+    </div>
+  </div>
+  <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" style="width:100%;border-radius:14px;object-fit:cover;max-height:300px;">
+  <div style="margin-top:15px;">
+    <h3 style="font-size:18px;color:#fff;margin-bottom:8px;">انا وهيي وهيا</h3>
+    <p style="font-size:14px;color:#aaa;line-height:1.7;">مسلسل درامي مميز.</p>
+  </div>
+  <!-- مستطيل السيرفر والجزء -->
+  <div class="server-bar">
+    <div class="server-select" onclick="openServerSheet('anawhiya')">
+      <i class="fas fa-server" style="font-size:13px;color:#F86C5E;"></i>
+      <span id="server-label-anawhiya">اختيار سيرفر وجودة</span>
+    </div>
+    <div class="part-select">
+      <i class="fas fa-list" style="font-size:13px;color:#aaa;"></i>
+      <span style="font-size:13px;color:#aaa;">حدد جزء</span>
+    </div>
+  </div>
+  <!-- قائمة الحلقات -->
+  <div class="ep-list">
+  <div class="ep-row" onclick="downloadEp('anawhiya', 1)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 1</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 1)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 2)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 2</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 2)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 3)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 3</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 3)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 4)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 4</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 4)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 5)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 5</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 5)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 6)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 6</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 6)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 7)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 7</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 7)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 8)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 8</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 8)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 9)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 9</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 9)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 10)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 10</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 10)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 11)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 11</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 11)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 12)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 12</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 12)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 13)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 13</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 13)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 14)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 14</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 14)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 15)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 15</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 15)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 16)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 16</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 16)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 17)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 17</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 17)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 18)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 18</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 18)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 19)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 19</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 19)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 20)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 20</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 20)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 21)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 21</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 21)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 22)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 22</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 22)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 23)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 23</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 23)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 24)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 24</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 24)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 25)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 25</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 25)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 26)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 26</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 26)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 27)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 27</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 27)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 28)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 28</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 28)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 29)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 29</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 29)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('anawhiya', 30)">
+    <img src="https://image2url.com/r2/default/images/1773612233543-41ca52eb-2521-470f-ac87-b05177b6bc67.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">انا وهيي وهيا</span>
+      <span class="ep-num">الحلقة 30</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('anawhiya', 30)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  </div>
+</div>
+
+<div id="sa3ada" class="page">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
+    <i class="fas fa-chevron-right" onclick="showPage('home')" style="font-size:20px;cursor:pointer;color:#fff;"></i>
+    <h2 style="font-size:22px;font-weight:bold;color:#fff;margin:0;flex:1;">سعادة المجنون</h2>
+    <div onclick="toggleFav(this)" style="width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:0.3s;">
+      <i class="fas fa-heart" style="font-size:16px;color:rgba(255,255,255,0.3);transition:0.3s;"></i>
+    </div>
+  </div>
+  <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" style="width:100%;border-radius:14px;object-fit:cover;max-height:300px;">
+  <div style="margin-top:15px;">
+    <h3 style="font-size:18px;color:#fff;margin-bottom:8px;">سعادة المجنون</h3>
+    <p style="font-size:14px;color:#aaa;line-height:1.7;">مسلسل درامي مميز.</p>
+  </div>
+  <!-- مستطيل السيرفر والجزء -->
+  <div class="server-bar">
+    <div class="server-select" onclick="openServerSheet('sa3ada')">
+      <i class="fas fa-server" style="font-size:13px;color:#F86C5E;"></i>
+      <span id="server-label-sa3ada">اختيار سيرفر وجودة</span>
+    </div>
+    <div class="part-select">
+      <i class="fas fa-list" style="font-size:13px;color:#aaa;"></i>
+      <span style="font-size:13px;color:#aaa;">حدد جزء</span>
+    </div>
+  </div>
+  <!-- قائمة الحلقات -->
+  <div class="ep-list">
+  <div class="ep-row" onclick="downloadEp('sa3ada', 1)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 1</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 1)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 2)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 2</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 2)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 3)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 3</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 3)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 4)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 4</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 4)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 5)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 5</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 5)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 6)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 6</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 6)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 7)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 7</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 7)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 8)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 8</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 8)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 9)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 9</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 9)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 10)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 10</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 10)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 11)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 11</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 11)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 12)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 12</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 12)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 13)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 13</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 13)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 14)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 14</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 14)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 15)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 15</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 15)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 16)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 16</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 16)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 17)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 17</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 17)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 18)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 18</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 18)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 19)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 19</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 19)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 20)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 20</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 20)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 21)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 21</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 21)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 22)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 22</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 22)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 23)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 23</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 23)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 24)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 24</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 24)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 25)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 25</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 25)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 26)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 26</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 26)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 27)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 27</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 27)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 28)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 28</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 28)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 29)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 29</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 29)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('sa3ada', 30)">
+    <img src="https://image2url.com/r2/default/images/1773612288959-831fff00-1fc6-4057-a80d-6cd49c9742ba.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">سعادة المجنون</span>
+      <span class="ep-num">الحلقة 30</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('sa3ada', 30)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  </div>
+</div>
+
+<div id="b5rwah" class="page">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
+    <i class="fas fa-chevron-right" onclick="showPage('home')" style="font-size:20px;cursor:pointer;color:#fff;"></i>
+    <h2 style="font-size:22px;font-weight:bold;color:#fff;margin:0;flex:1;">بخمس رواح</h2>
+    <div onclick="toggleFav(this)" style="width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:0.3s;">
+      <i class="fas fa-heart" style="font-size:16px;color:rgba(255,255,255,0.3);transition:0.3s;"></i>
+    </div>
+  </div>
+  <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" style="width:100%;border-radius:14px;object-fit:cover;max-height:300px;">
+  <div style="margin-top:15px;">
+    <h3 style="font-size:18px;color:#fff;margin-bottom:8px;">بخمس رواح</h3>
+    <p style="font-size:14px;color:#aaa;line-height:1.7;">مسلسل درامي مميز.</p>
+  </div>
+  <!-- مستطيل السيرفر والجزء -->
+  <div class="server-bar">
+    <div class="server-select" onclick="openServerSheet('b5rwah')">
+      <i class="fas fa-server" style="font-size:13px;color:#F86C5E;"></i>
+      <span id="server-label-b5rwah">اختيار سيرفر وجودة</span>
+    </div>
+    <div class="part-select">
+      <i class="fas fa-list" style="font-size:13px;color:#aaa;"></i>
+      <span style="font-size:13px;color:#aaa;">حدد جزء</span>
+    </div>
+  </div>
+  <!-- قائمة الحلقات -->
+  <div class="ep-list">
+  <div class="ep-row" onclick="downloadEp('b5rwah', 1)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 1</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 1)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 2)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 2</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 2)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 3)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 3</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 3)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 4)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 4</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 4)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 5)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 5</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 5)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 6)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 6</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 6)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 7)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 7</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 7)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 8)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 8</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 8)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 9)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 9</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 9)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 10)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 10</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 10)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 11)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 11</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 11)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 12)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 12</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 12)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 13)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 13</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 13)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 14)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 14</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 14)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 15)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 15</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 15)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 16)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 16</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 16)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 17)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 17</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 17)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 18)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 18</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 18)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 19)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 19</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 19)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 20)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 20</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 20)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 21)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 21</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 21)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 22)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 22</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 22)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 23)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 23</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 23)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 24)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 24</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 24)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 25)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 25</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 25)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 26)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 26</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 26)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 27)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 27</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 27)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 28)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 28</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 28)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 29)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 29</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 29)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  <div class="ep-row" onclick="downloadEp('b5rwah', 30)">
+    <img src="https://image2url.com/r2/default/images/1773612351100-a61a911e-670e-4cde-92ff-4e61d1b9d776.jpg" class="ep-thumb">
+    <div class="ep-info">
+      <span class="ep-title">بخمس رواح</span>
+      <span class="ep-num">الحلقة 30</span>
+    </div>
+    <div class="ep-dl-btn" onclick="event.stopPropagation();downloadEp('b5rwah', 30)">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+  </div>
+  </div>
+</div>
+
+<!-- صفحة سجل المشاهدة -->
+<div id="history" class="page">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
+    <i class="fas fa-chevron-right" onclick="showPage('home')" style="font-size:20px;cursor:pointer;color:#fff;"></i>
+    <h2 style="font-size:24px;font-weight:bold;color:#fff;margin:0;">سجل المشاهدة</h2>
+  </div>
+  <div style="text-align:center;margin-top:60px;color:#555;">
+    <i class="fas fa-clock" style="font-size:50px;margin-bottom:15px;"></i>
+    <p style="font-size:15px;">لا يوجد سجل مشاهدة بعد</p>
+  </div>
+</div>
+
+<!-- صفحة التحميل -->
+<div id="downloads" class="page">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
+    <i class="fas fa-chevron-right" onclick="showPage('home')" style="font-size:20px;cursor:pointer;color:#fff;"></i>
+    <h2 style="font-size:24px;font-weight:bold;color:#fff;margin:0;">التحميل</h2>
+  </div>
+  <div style="text-align:center;margin-top:60px;color:#555;">
+    <i class="fas fa-download" style="font-size:50px;margin-bottom:15px;"></i>
+    <p style="font-size:15px;">لا توجد تحميلات بعد</p>
+  </div>
+</div>
+
+<!-- صفحة المفضلة -->
+<div id="favorites" class="page">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
+    <i class="fas fa-chevron-right" onclick="showPage('account')" style="font-size:20px;cursor:pointer;color:#fff;"></i>
+    <h2 style="font-size:24px;font-weight:bold;color:#fff;margin:0;">المفضلة</h2>
+  </div>
+  <div style="text-align:center;margin-top:60px;color:#555;">
+    <i class="fas fa-heart" style="font-size:50px;margin-bottom:15px;"></i>
+    <p style="font-size:15px;">لا توجد مفضلة بعد</p>
+  </div>
+</div>
+
+    <!-- القائمة السفلية -->    <div class="bottom-nav">    
+    <div class="nav-item active" onclick="showPage('home', this)"><i class="fas fa-home"></i>الرئيسية</div>    
+    <div class="nav-item" onclick="showPage('movies', this)"><i class="fas fa-film"></i>أفلام</div>    
+    <div class="nav-item" onclick="showPage('explore', this)"><i class="fas fa-compass"></i>استكشاف</div>    
+    <div class="nav-item" onclick="showPage('account', this)"><i class="fas fa-user"></i>الحساب</div>    
+</div>    <script>    
+// شاشة البداية    
+window.onload=function(){    
+let bg=document.getElementById('splash-bg');    
+let logo=document.getElementById('logo');    
+let text=document.getElementById('splashText');    
+setTimeout(()=>{    
+bg.style.backgroundImage='url(https://iili.io/FyerFou.png)';    
+bg.style.opacity='1';    
+logo.classList.add('glow');    
+setTimeout(()=>{text.style.opacity=1;},500);    
+setTimeout(()=>{    
+document.getElementById('splash').style.opacity='0';    
+setTimeout(()=>{    
+document.getElementById('splash').style.display='none';    
+document.querySelectorAll('.page').forEach(page=>{page.style.display='none';});    
+document.getElementById('home').classList.add('active');    
+document.getElementById('home').style.display='block';    
+document.querySelector('.bottom-nav').style.display='flex';    
+},500);    
+},3000);    
+},500);    
+};    
+    
+// تبديل الصفحات    
+// الصفحات الرئيسية التي تظهر فيها القائمة السفلية
+const mainPages = ['home','movies','explore','account'];
+let previousPage = 'home';
+// حفظ موضع الـ scroll لكل صفحة
+const scrollPositions = {};
+// تاريخ التنقل للرجوع
+const pageHistory = ['home'];
+
+function showPage(pageId, element){
+  // حفظ موضع الـ scroll للصفحة الحالية قبل المغادرة
+  let activePage = document.querySelector('.page.active');
+  if(activePage){
+    scrollPositions[activePage.id] = window.scrollY;
+  }
+
+  document.querySelectorAll('.page').forEach(page=>{page.classList.remove('active');page.style.display='none';});
+  document.getElementById(pageId).classList.add('active');
+  document.getElementById(pageId).style.display='block';
+  if(element){document.querySelectorAll('.nav-item').forEach(item=>{item.classList.remove('active');});element.classList.add('active');}
+
+  // إخفاء أو إظهار القائمة السفلية
+  let nav = document.querySelector('.bottom-nav');
+  if(mainPages.includes(pageId)){
+    nav.style.display='flex';
+  } else {
+    nav.style.display='none';
+  }
+
+  // استعادة موضع الـ scroll
+  requestAnimationFrame(()=>{
+    window.scrollTo(0, scrollPositions[pageId] || 0);
+  });
+
+  // حفظ التاريخ
+  if(pageHistory[pageHistory.length-1] !== pageId){
+    pageHistory.push(pageId);
+  }
+  previousPage = pageId;
+}
+
+// زر الرجوع للنظام - بدون history API
+document.addEventListener('keyup', function(e){
+  if(e.key === 'Escape') goBack();
+});
+
+function goBack(){
+  if(pageHistory.length > 1){
+    pageHistory.pop();
+    let goTo = pageHistory[pageHistory.length-1];
+    // نتجنب إضافة للتاريخ مرة ثانية
+    let activePage = document.querySelector('.page.active');
+    if(activePage) scrollPositions[activePage.id] = window.scrollY;
+    document.querySelectorAll('.page').forEach(p=>{p.classList.remove('active');p.style.display='none';});
+    document.getElementById(goTo).classList.add('active');
+    document.getElementById(goTo).style.display='block';
+    let nav = document.querySelector('.bottom-nav');
+    nav.style.display = mainPages.includes(goTo) ? 'flex' : 'none';
+    requestAnimationFrame(()=>{ window.scrollTo(0, scrollPositions[goTo]||0); });
+    previousPage = goTo;
+  }
+}
+
+// التقاط زر الرجوع من الأندرويد عبر history
+history.pushState(null, null, location.href);
+window.addEventListener('popstate', function(){
+  history.pushState(null, null, location.href);
+  goBack();
+});    
+    
+// مشاركة التطبيق    
+function contactUs(){
+  window.location.href = 'mailto:support@dramaplus.app?subject=تواصل معنا - Drama Plus';
+}
+
+function showAbout(){
+  let toast = document.getElementById('clearToast');
+  toast.textContent = 'Drama Plus - الإصدار 1.0.0';
+  toast.style.display = 'block';
+  setTimeout(()=>{ toast.style.opacity='1'; },10);
+  setTimeout(()=>{ toast.style.opacity='0'; setTimeout(()=>{ toast.style.display='none'; toast.textContent='تم تحرير المساحة'; },400); },3000);
+}
+
+function shareApp(){
+  if(navigator.share){
+    navigator.share({
+      title:'Drama Plus',
+      text:'جرب تطبيق Drama Plus لمشاهدة المسلسلات والأفلام!',
+      url:window.location.href
+    }).catch(()=>{});
+  }
+}    
+    
+// تفعيل/إيقاف الإشعارات    
+function toggleNotifications(el){if(el.checked){console.log("الإشعارات مفعلة");if(Notification&&Notification.permission!=="granted"){Notification.requestPermission().then(permission=>{console.log("Permission:",permission);});}}else{console.log("الإشعارات متوقفة");}}    
+
+// تفعيل/إيقاف عدم الإزعاج أثناء المشاهدة
+function toggleDoNotDisturb(el){
+    if(el.checked){
+        console.log("عدم الإزعاج مفعّل");
+        localStorage.setItem('doNotDisturb','true');
+    } else {
+        console.log("عدم الإزعاج متوقف");
+        localStorage.setItem('doNotDisturb','false');
+    }
+}    
+    
+// تفعيل/إيقاف الوضع الليلي    
+function toggleDarkMode(el){if(el.checked){document.body.classList.add('dark-mode');}else{document.body.classList.remove('dark-mode');}}    
+
+// تفعيل/إيقاف تذكير إكمال الفيديو
+function toggleReminder(el){
+    if(el.checked){
+        localStorage.setItem('videoReminder','true');
+    } else {
+        localStorage.setItem('videoReminder','false');
+    }
+}
+    
+// فتح/اغلاق نافذة الفيديو    
+function openVideoSettings(){document.getElementById("videoPopup").style.display="flex";}    
+function closeVideoSettings(){document.getElementById("videoPopup").style.display="none";}    
+    
+// فتح/اغلاق نافذة اللغة    
+function openLanguageSettings(){document.getElementById("languagePopup").style.display="flex";}    
+function closeLanguageSettings(){document.getElementById("languagePopup").style.display="none";}
+
+// فتح/اغلاق نافذة تحرير المساحة
+function openClearStorage(){document.getElementById("clearStoragePopup").style.display="flex";}
+function closeClearStorage(){document.getElementById("clearStoragePopup").style.display="none";}
+function confirmClearStorage(){
+    localStorage.clear();
+    closeClearStorage();
+    let toast = document.getElementById('clearToast');
+    toast.style.display = 'block';
+    setTimeout(()=>{ toast.style.opacity='1'; },10);
+    setTimeout(()=>{ toast.style.opacity='0'; setTimeout(()=>{ toast.style.display='none'; },400); },2500);
+}
+
+// فتح/اغلاق نافذة تحديد الدراما
+function openDramaSettings(){document.getElementById("dramaPopup").style.display="flex";}
+function closeDramaSettings(){document.getElementById("dramaPopup").style.display="none";}
+function selectDrama(type){
+    localStorage.setItem('selectedDrama', type);
+    let el = document.getElementById('dramaVal');
+    if(el) el.textContent = type;
+    closeDramaSettings();
+}
+    
+// فتح/اغلاق نافذة جودة المشاهدة    
+function openQualitySettings(){document.getElementById('qualityPopup').style.display='flex';}    
+function closeQualitySettings(){document.getElementById('qualityPopup').style.display='none';}    
+    
+// اختيار جودة وحفظها    
+function selectQuality(q){     
+    localStorage.setItem('selectedQuality', q);
+    let el = document.getElementById('qualityVal');
+    if(el) el.textContent = q;
+    closeQualitySettings();    
+}    
+    
+// اغلاق النوافذ لما تضغط برا الصندوق    
+document.getElementById("videoPopup").addEventListener("click", function(e){    
+    if(e.target === this){closeVideoSettings();}    
+});    
+document.getElementById("languagePopup").addEventListener("click", function(e){    
+    if(e.target === this){closeLanguageSettings();}    
+});    
+document.getElementById("qualityPopup").addEventListener("click", function(e){    
+    if(e.target === this){closeQualitySettings();}    
+});
+document.getElementById("dramaPopup").addEventListener("click", function(e){
+    if(e.target === this){closeDramaSettings();}
+});
+document.getElementById("clearStoragePopup").addEventListener("click", function(e){
+    if(e.target === this){closeClearStorage();}
+});    
+    
+// وظيفة البحث في الاستكشاف    
+function searchExplore(){    
+    let query = document.getElementById("exploreSearch").value.trim();    
+    let results = document.getElementById("searchResults");    
+    if(query){    
+        results.innerHTML = `نتائج البحث عن: "<strong>${query}</strong>" (مثال عرض نصي)`;    
+    } else {    
+        results.innerHTML = "لا توجد نتائج للبحث";    
+    }    
+}    
+    
+// استعادة الجودة المختارة عند فتح التطبيق    
+window.addEventListener('load', ()=>{     
+    let savedQuality = localStorage.getItem('selectedQuality');     
+    if(savedQuality){
+        let el = document.getElementById('qualityVal');
+        if(el) el.textContent = savedQuality;
+    }
+    let savedDrama = localStorage.getItem('selectedDrama');
+    if(savedDrama){
+        let el = document.getElementById('dramaVal');
+        if(el) el.textContent = savedDrama;
+    }
+    let savedDnd = localStorage.getItem('doNotDisturb');
+    if(savedDnd === 'true'){
+        let dndToggle = document.getElementById('dndToggle');
+        if(dndToggle) dndToggle.checked = true;
+    }
+    let savedReminder = localStorage.getItem('videoReminder');
+    if(savedReminder === 'true'){
+        let reminderToggle = document.getElementById('reminderToggle');
+        if(reminderToggle) reminderToggle.checked = true;
+    }
+});    
+
+// المفضلة
+function toggleFav(el){
+  let icon = el.querySelector('i');
+  if(icon.style.color === 'rgb(248, 108, 94)'){
+    icon.style.color = 'rgba(255,255,255,0.3)';
+    el.style.borderColor = 'rgba(255,255,255,0.3)';
+  } else {
+    icon.style.color = '#F86C5E';
+    el.style.borderColor = '#F86C5E';
+  }
+}
+
+// السيرفر
+let currentSeriesId = '';
+function openServerSheet(sid){
+  currentSeriesId = sid;
+  document.getElementById('serverOverlay').style.display = 'block';
+  setTimeout(()=>{ document.getElementById('serverSheet').classList.add('open'); }, 10);
+}
+function closeServerSheet(){
+  document.getElementById('serverSheet').classList.remove('open');
+  setTimeout(()=>{ document.getElementById('serverOverlay').style.display = 'none'; }, 300);
+}
+function selectServer(val){
+  if(currentSeriesId){
+    let label = document.getElementById('server-label-' + currentSeriesId);
+    if(label) label.textContent = val;
+  }
+  closeServerSheet();
+}
+
+// تنزيل الحلقة
+function downloadEp(sid, epNum){
+  let toast = document.getElementById('clearToast');
+  toast.textContent = 'تم إضافة الحلقة ' + epNum + ' للتحميل';
+  toast.style.display = 'block';
+  setTimeout(()=>{ toast.style.opacity='1'; }, 10);
+  setTimeout(()=>{ toast.style.opacity='0'; setTimeout(()=>{ toast.style.display='none'; toast.textContent='تم تحرير المساحة'; }, 400); }, 2500);
+}
+
+</script>    <!-- Toast تحرير المساحة -->
+<div id="clearToast" style="display:none;opacity:0;position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(200,200,200,0.25);backdrop-filter:blur(8px);color:white;padding:10px 22px;border-radius:20px;font-size:14px;z-index:9999;transition:opacity 0.4s;white-space:nowrap;">تم تحرير المساحة</div>
+
+
+<!-- Server Bottom Sheet -->
+<div class="server-sheet-overlay" id="serverOverlay" onclick="closeServerSheet()"></div>
+<div class="server-sheet" id="serverSheet">
+  <div class="server-sheet-title">اختيار سيرفر وجودة</div>
+  <div class="server-option" onclick="selectServer('Server_one (360p)')">
+    <span>Server_one (360p)</span>
+    <i class="fas fa-check server-check" id="check-s1"></i>
+  </div>
+  <div class="server-option" onclick="selectServer('Server_two (720p)')">
+    <span>Server_two (720p)</span>
+    <i class="fas fa-check server-check" id="check-s2"></i>
+  </div>
+  <div class="server-option" onclick="selectServer('Server_three (1080p)')">
+    <span>Server_three (1080p)</span>
+    <i class="fas fa-check server-check" id="check-s3"></i>
+  </div>
+</div>
+
+</body>    
+</html>
